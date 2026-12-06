@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Поворотник">
+<meta name="format-detection" content="telephone=no">
+<title>Поворотник: тренажёр ПДД</title>
+<meta name="description" content="Бесплатный тренажёр ПДД РФ: 40 официальных билетов категорий A, B, M (800 вопросов с картинками), экзамен как в ГИБДД, обучение по темам со шпаргалками и работа над ошибками. Работает без интернета.">
+<link rel="canonical" href="https://ferylos.github.io/povorotnik/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1f26" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Поворотник: тренажёр билетов ПДД">
+<meta property="og:description" content="40 официальных билетов ПДД, экзамен как в ГИБДД и шпаргалки по темам. Бесплатно и без интернета.">
+<meta property="og:url" content="https://ferylos.github.io/povorotnik/">
+<meta property="og:image" content="https://ferylos.github.io/povorotnik/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Поворотник","url":"https://ferylos.github.io/povorotnik/","applicationCategory":"EducationalApplication","operatingSystem":"iOS, Android, Windows, macOS","inLanguage":"ru","description":"Тренажёр экзаменационных билетов ПДД РФ категорий A, B, M: 800 вопросов, экзамен как в ГИБДД, обучение по темам.","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}</script>
+<style>
+/* Hallmark · shape: app screen · genre: playful · theme: Hum (deal 2/3, seed prompt-5ca5·9783c96b·2026-12-06·r0)
+ * nav: top bar, one back action per screen · signature: the road strip, its lane dashes lighting up per topic and per answer · states: empty (no mistakes), in progress, answered right, answered wrong, exam passed, exam failed, time out, storage unavailable
+ * axes: light/rounded-sans/chromatic-yellow · posture: full-palette · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: H, question text is the only head per screen, set large and calm */
+/* waive: F4, the hero primary inverts to ink on the pear sheet; one recipe, two grounds */
+/* waive: 76, the ticket image tag is a script template; src is set from the ticket pack at runtime */
+/* waive: Chillax font, the artifact CSP and the owner's rule forbid foreign font CDNs; a system rounded stack carries it */
+/* VOICE: friendly instructor, short sentences, no cramming
+ * IDEA: a learner's road: every topic is a lane dash that lights up as you master it
+ * PICTURE: the road strip on a pear sheet, road signs drawn in SVG inside questions
+ * COLOUR and TYPE: cream paper, blue-black ink, pear action, mint right, coral wrong; system rounded sans
+ * LAYOUT: one 720px column, top bar, a card per question, answers as card-stock buttons */
+:root {
+  color-scheme: light dark;
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5rem; --text-2xl: 1.875rem; --text-big: clamp(3.5rem, 14vw, 5.5rem);
+  --dur-micro: 120ms; --dur-short: 220ms;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --color-paper: oklch(97% 0.012 95); --color-paper-2: oklch(94.5% 0.018 95); --color-paper-3: oklch(91% 0.022 95);
+  --color-ink: oklch(20% 0.014 255); --color-ink-2: oklch(29% 0.014 255); --color-muted: oklch(45% 0.014 255);
+  --color-rule: oklch(87% 0.016 95);
+  --color-accent: oklch(87% 0.175 96); --color-accent-deep: oklch(72% 0.16 92); --color-accent-ink: oklch(20% 0.014 255);
+  --color-link: oklch(50% 0.17 250); --color-coral: oklch(70% 0.2 22); --color-coral-deep: oklch(55% 0.19 25); --color-coral-soft: oklch(92% 0.05 22);
+  --color-mint: oklch(82% 0.15 152); --color-mint-deep: oklch(48% 0.12 155); --color-mint-soft: oklch(93% 0.06 152); --color-focus: oklch(50% 0.17 250);
+  --color-card: oklch(98.8% 0.007 95); --color-edge: oklch(83% 0.04 88);
+  --color-asphalt: oklch(30% 0.012 255); --color-lane: oklch(97% 0.01 95); --color-lane-off: oklch(45% 0.012 255);
+  --sign-red: oklch(55% 0.21 27); --sign-white: oklch(99% 0.005 95); --sign-blue: oklch(48% 0.16 255); --sign-yellow: oklch(86% 0.17 92); --sign-black: oklch(18% 0.005 255);
+  --lamp-red: oklch(62% 0.22 27); --lamp-yellow: oklch(85% 0.17 85); --lamp-green: oklch(72% 0.19 150); --lamp-off: oklch(36% 0.01 255); --lamp-box: oklch(22% 0.01 255);
+  --font-body: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-sign: "Arial Narrow", Arial, sans-serif;
+  --radius-card: 24px; --radius-stock: 16px; --radius-pill: 999px;
+  --shadow-card: 0 1px 2px oklch(20% 0.014 255 / 0.06), 0 12px 28px -14px oklch(20% 0.014 255 / 0.22);
+  --shadow-lift: oklch(20% 0.014 255 / 0.3);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
+  --color-paper: oklch(21% 0.012 255); --color-paper-2: oklch(25% 0.014 255); --color-paper-3: oklch(29% 0.014 255);
+  --color-ink: oklch(95% 0.012 95); --color-ink-2: oklch(88% 0.012 95); --color-muted: oklch(74% 0.012 95); --color-rule: oklch(34% 0.012 255);
+  --color-card: oklch(26% 0.013 255); --color-edge: oklch(16% 0.01 255); --color-link: oklch(76% 0.12 250); --color-focus: oklch(76% 0.12 250);
+  --color-mint-soft: oklch(32% 0.06 152); --color-coral-soft: oklch(32% 0.07 22); --color-mint-deep: oklch(78% 0.14 152); --color-coral-deep: oklch(76% 0.15 22);
+  --color-asphalt: oklch(15% 0.01 255); --shadow-lift: oklch(5% 0 0 / 0.5);
+} }
+:root[data-theme=dark] {
+  --color-paper: oklch(21% 0.012 255); --color-paper-2: oklch(25% 0.014 255); --color-paper-3: oklch(29% 0.014 255);
+  --color-ink: oklch(95% 0.012 95); --color-ink-2: oklch(88% 0.012 95); --color-muted: oklch(74% 0.012 95); --color-rule: oklch(34% 0.012 255);
+  --color-card: oklch(26% 0.013 255); --color-edge: oklch(16% 0.01 255); --color-link: oklch(76% 0.12 250); --color-focus: oklch(76% 0.12 250);
+  --color-mint-soft: oklch(32% 0.06 152); --color-coral-soft: oklch(32% 0.07 22); --color-mint-deep: oklch(78% 0.14 152); --color-coral-deep: oklch(76% 0.15 22);
+  --color-asphalt: oklch(15% 0.01 255); --shadow-lift: oklch(5% 0 0 / 0.5);
+}
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--grain), var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.5; font-weight: 500; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+p { margin: 0; text-wrap: pretty; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--color-accent); color: var(--color-accent-ink); }
+html { scrollbar-color: var(--color-muted) var(--color-paper); }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.num { font-variant-numeric: tabular-nums; }
+.app { max-width: 720px; margin-inline: auto; padding: env(safe-area-inset-top) max(var(--space-md), env(safe-area-inset-right)) calc(var(--space-2xl) + env(safe-area-inset-bottom)) max(var(--space-md), env(safe-area-inset-left)); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* top bar */
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-md); }
+.brand { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.02em; text-decoration: none; color: var(--color-ink); background: none; border: 0; padding: var(--space-2xs); border-radius: var(--radius-stock); cursor: pointer; }
+.blink { width: 30px; height: 22px; }
+.blink path { fill: var(--color-accent-deep); animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0.25; } }
+.flash { animation: blink 0.9s steps(1) infinite; }
+.tag { color: var(--color-muted); font-size: var(--text-sm); }
+
+/* card stock buttons */
+.btn { --edge: 5px; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 54px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-stock); font-weight: 650; cursor: pointer; background: var(--grain), var(--color-card); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-rule), 0 var(--edge) 0 0 var(--color-edge); transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap); text-align: center; }
+.btn--primary { background: var(--grain), var(--color-accent); color: var(--color-accent-ink); box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep), 2px calc(var(--edge) + 4px) 10px -3px var(--shadow-lift); transition-timing-function: var(--ease-spring); }
+.btn:hover { --edge: 7px; translate: 0 -2px; }
+.btn:active { --edge: 1px; translate: 0 4px; }
+.btn:disabled { opacity: 0.5; cursor: default; translate: none; }
+.ghost { min-height: 44px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-stock); background: none; color: var(--color-link); font-weight: 600; cursor: pointer; }
+.ghost:hover { background: var(--color-paper-2); }
+.ghost:active { background: var(--color-paper-3); }
+
+/* home */
+.hero { position: relative; padding: var(--space-lg); border-radius: var(--radius-card); background: var(--grain), var(--color-accent); color: var(--color-accent-ink); box-shadow: var(--shadow-card); display: grid; gap: var(--space-md); }
+.hero .lbl { font-size: var(--text-sm); }
+.big { font-size: var(--text-big); font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; }
+.big small { font-size: 0.45em; letter-spacing: 0; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.acts .btn { flex: 1 1 220px; }
+.hero .btn:not(.btn--primary) { background: var(--grain), var(--color-paper); color: var(--color-ink); }
+.hero .btn--primary { background: var(--grain), var(--color-ink); color: var(--color-paper); box-shadow: 0 var(--edge) 0 0 var(--color-asphalt), 2px calc(var(--edge) + 4px) 10px -3px var(--shadow-lift); }
+:root[data-theme=dark] .hero .btn--primary { background: var(--grain), var(--color-asphalt); color: var(--color-lane); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .hero .btn--primary { background: var(--grain), var(--color-asphalt); color: var(--color-lane); } }
+
+/* the road strip: signature */
+.road { display: flex; gap: var(--space-xs); align-items: center; padding: var(--space-sm); border-radius: var(--radius-stock); background: var(--color-asphalt); }
+.road i { flex: 1 1 0; height: 6px; border-radius: 3px; background: var(--color-lane-off); position: relative; overflow: hidden; }
+.road i b { position: absolute; inset: 0 auto 0 0; background: var(--color-lane); border-radius: 3px; }
+.road i.ok, .road i.ok b { background: var(--color-mint); }
+.road i.bad { background: var(--color-coral); }
+.road i.done { background: var(--color-lane); }
+.road i.cur { background: var(--color-accent); height: 10px; }
+.road--wrap { flex-wrap: wrap; }
+.road--wrap i { flex: 0 0 calc((100% - 19 * var(--space-xs)) / 20); }
+.bar { height: 8px; border-radius: 4px; background: var(--color-paper-3); overflow: hidden; }
+.bar b { display: block; height: 100%; background: var(--color-mint-deep); border-radius: 4px; }
+
+.sect { margin-top: var(--space-xl); display: grid; gap: var(--space-md); }
+.sect h2 { font-size: var(--text-xl); }
+.mist { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); width: 100%; padding: var(--space-md) var(--space-lg); border: 0; border-radius: var(--radius-card); background: var(--grain), var(--color-coral-soft); color: var(--color-ink); cursor: pointer; text-align: left; box-shadow: inset 0 0 0 1px var(--color-rule); transition: translate var(--dur-micro) var(--ease-snap); }
+.mist:hover { translate: 0 -2px; }
+.mist:active { translate: 0 2px; }
+.mist strong { font-size: var(--text-lg); }
+.mist .num { font-variant-numeric: tabular-nums; font-size: var(--text-2xl); font-weight: 700; color: var(--color-coral-deep); }
+.topics { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+.topic { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs) var(--space-md); width: 100%; padding: var(--space-md) var(--space-lg); border: 0; border-radius: var(--radius-card); background: var(--grain), var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), 0 3px 0 0 var(--color-edge); cursor: pointer; text-align: left; transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap); }
+.topic:hover { translate: 0 -2px; box-shadow: inset 0 0 0 1px var(--color-rule), 0 5px 0 0 var(--color-edge); }
+.topic:active { translate: 0 2px; box-shadow: inset 0 0 0 1px var(--color-rule), 0 1px 0 0 var(--color-edge); }
+.topic h3 { font-size: var(--text-md); }
+.topic .cnt { color: var(--color-muted); font-size: var(--text-sm); white-space: nowrap; }
+.topic .bar { grid-column: 1 / -1; }
+.note { color: var(--color-muted); font-size: var(--text-sm); }
+.note a { color: var(--color-link); }
+.last { font-size: var(--text-sm); }
+
+/* topic and exam intro */
+.panel { padding: var(--space-lg); border-radius: var(--radius-card); background: var(--grain), var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-card); display: grid; gap: var(--space-md); }
+.panel h1 { font-size: var(--text-2xl); }
+.crib { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-sm); counter-reset: c; }
+.crib li { position: relative; padding: var(--space-sm) var(--space-md) var(--space-sm) 52px; border-radius: var(--radius-stock); background: var(--color-paper-2); counter-increment: c; }
+.crib li::before { content: counter(c); position: absolute; left: var(--space-sm); top: var(--space-sm); width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); display: grid; place-items: center; font-weight: 700; font-size: var(--text-sm); }
+
+/* quiz */
+.qhead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.qhead .meta { display: flex; gap: var(--space-md); align-items: baseline; color: var(--color-muted); font-size: var(--text-sm); }
+.timer { font-weight: 700; color: var(--color-ink); font-size: var(--text-lg); }
+.timer.low { color: var(--color-coral-deep); }
+.qcard { margin-top: var(--space-md); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--grain), var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-card); display: grid; gap: var(--space-lg); }
+.qtext { font-size: var(--text-xl); }
+.qfig { margin: 0; justify-self: center; display: flex; gap: var(--space-md); align-items: center; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-stock); background: var(--color-paper-2); }
+.qfig svg { width: 120px; height: 120px; }
+.qfig svg.lamp { width: 56px; height: 140px; }
+.qfig figcaption { font-size: var(--text-sm); color: var(--color-muted); max-width: 16ch; }
+.opts { display: grid; gap: var(--space-sm); }
+.opt { --edge: 4px; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-sm); align-items: start; min-height: 56px; padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-stock); background: var(--grain), var(--color-paper); text-align: left; cursor: pointer; line-height: 1.4; box-shadow: inset 0 0 0 1px var(--color-rule), 0 var(--edge) 0 0 var(--color-edge); transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap); }
+.opt:hover:not(:disabled) { --edge: 6px; translate: 0 -2px; }
+.opt:active:not(:disabled) { --edge: 1px; translate: 0 3px; }
+.opt .k { width: 32px; height: 32px; border-radius: var(--radius-pill); display: grid; place-items: center; background: var(--color-paper-3); font-weight: 700; font-size: var(--text-sm); }
+.opt > span:last-child { padding-top: var(--space-2xs); }
+.opt:disabled { cursor: default; }
+.opt.ok { background: var(--grain), var(--color-mint-soft); box-shadow: inset 0 0 0 2px var(--color-mint-deep), 0 var(--edge) 0 0 var(--color-mint-deep); }
+.opt.ok .k { background: var(--color-mint); color: var(--color-accent-ink); }
+.opt.bad { background: var(--grain), var(--color-coral-soft); box-shadow: inset 0 0 0 2px var(--color-coral-deep), 0 var(--edge) 0 0 var(--color-coral-deep); }
+.opt.bad .k { background: var(--color-coral); color: var(--color-accent-ink); }
+.opt.pick { background: var(--grain), var(--color-paper-3); }
+.fb { display: grid; gap: var(--space-sm); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-stock); }
+.fb.ok { background: var(--color-mint-soft); }
+.fb.bad { background: var(--color-coral-soft); }
+.fb .fb-h { font-weight: 700; font-size: var(--text-lg); }
+.fb .btn { justify-self: start; }
+.hint { color: var(--color-muted); font-size: var(--text-xs); }
+
+/* result */
+.res { padding: var(--space-lg); border-radius: var(--radius-card); display: grid; gap: var(--space-md); box-shadow: var(--shadow-card); }
+.res.pass { background: var(--grain), var(--color-mint); color: var(--color-accent-ink); }
+.res.fail { background: var(--grain), var(--color-coral); color: var(--color-accent-ink); }
+.res .btn:not(.btn--primary) { background: var(--grain), var(--color-paper); color: var(--color-ink); }
+.review { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+.review li { padding: var(--space-md) var(--space-lg); border-radius: var(--radius-card); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); display: grid; gap: var(--space-xs); }
+.review .rq { font-weight: 650; }
+.t-ok { color: var(--color-mint-deep); font-weight: 650; }
+.t-bad { color: var(--color-coral-deep); font-weight: 650; }
+.muted { color: var(--color-muted); font-size: var(--text-sm); }
+.toast { position: fixed; left: 50%; bottom: calc(var(--space-lg) + env(safe-area-inset-bottom)); translate: -50% 0; max-width: min(92vw, 520px); padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-stock); background: var(--color-ink); color: var(--color-paper); box-shadow: var(--shadow-card); z-index: 50; animation: toast var(--dur-short) var(--ease-snap); }
+@keyframes toast { from { opacity: 0; translate: -50% 10px; } }
+.fade { animation: fade var(--dur-short) var(--ease-snap); }
+@keyframes fade { from { opacity: 0; translate: 0 6px; } }
+@media (max-width: 480px) { .qcard, .panel, .hero { padding: var(--space-md); } .qfig svg { width: 96px; height: 96px; } }
+/* touch screens: no sticky hover lift after a tap */
+@media (hover: none) { .btn:hover, .opt:hover:not(:disabled) { --edge: 5px; translate: none; } .opt:hover:not(:disabled) { --edge: 4px; } .topic:hover, .tk:hover, .mist:hover { translate: none; } .ghost:hover { background: none; } }
+/* official tickets */
+.qimg { display: block; width: 100%; height: auto; aspect-ratio: 604 / 225; object-fit: contain; border-radius: var(--radius-stock); background: var(--color-paper-3); }
+.qsrc { color: var(--color-muted); font-size: var(--text-sm); margin-top: calc(-1 * var(--space-md)); }
+.tgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: var(--space-sm); }
+.tk { width: 100%; min-height: 52px; border: 0; border-radius: var(--radius-stock); background: var(--grain), var(--color-card); color: var(--color-ink); font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 1px var(--color-rule), 0 3px 0 0 var(--color-edge); transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap); }
+.tk:hover { translate: 0 -2px; box-shadow: inset 0 0 0 1px var(--color-rule), 0 5px 0 0 var(--color-edge); }
+.tk:active { translate: 0 2px; box-shadow: inset 0 0 0 1px var(--color-rule), 0 1px 0 0 var(--color-edge); }
+.tk.ok { background: var(--grain), var(--color-mint-soft); box-shadow: inset 0 0 0 2px var(--color-mint-deep), 0 3px 0 0 var(--color-mint-deep); }
+.tk.bad { background: var(--grain), var(--color-coral-soft); box-shadow: inset 0 0 0 2px var(--color-coral-deep), 0 3px 0 0 var(--color-coral-deep); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-md); color: var(--color-muted); font-size: var(--text-sm); }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: var(--space-xs); vertical-align: -1px; background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); }
+.legend .l-ok::before { background: var(--color-mint-soft); box-shadow: inset 0 0 0 2px var(--color-mint-deep); }
+.legend .l-bad::before { background: var(--color-coral-soft); box-shadow: inset 0 0 0 2px var(--color-coral-deep); }
+.skel i { animation: pulse 1.2s var(--ease-snap) infinite alternate; }
+.skel i:nth-child(even) { animation-delay: 0.3s; }
+@keyframes pulse { to { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="brand" data-go="home" aria-label="Поворотник, на главную">
+      <svg class="blink" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 11 L12 2 L12 7 L28 7 L28 15 L12 15 L12 20 Z"/></svg>
+      Поворотник
+    </button>
+    <span class="tag">ПДД без зубрёжки</span>
+  </header>
+  <main id="view">
+    <div class="panel"><h1>Поворотник: тренажёр билетов ПДД</h1><p>40 официальных экзаменационных билетов ПДД РФ категорий A, B, M: 800 вопросов с картинками и пояснениями. Экзамен как в ГИБДД с дополнительными вопросами за ошибки, обучение по 26 темам со шпаргалками, марафон по всем вопросам и работа над ошибками. Прогресс сохраняется на вашем устройстве, после первого открытия тренажёр работает без интернета.</p><p class="muted">Загружаем билеты… Если ничего не происходит, включите JavaScript.</p></div>
+  </main>
+</div>
+<script>
+{
+/* ---------- шпаргалки к темам ---------- */
+const CRIB = {
+ t1: ['Дорога — это проезжая часть, трамвайные пути, тротуары, обочины и разделительные полосы.','Недостаточная видимость — меньше 300 м в тумане, дождь, снегопад или сумерки.','Остановка — до 5 минут (дольше — только для посадки или разгрузки). Всё, что дольше, — стоянка.','«Уступить дорогу» — не вынуждать других менять скорость или направление.'],
+ t2: ['При себе: права, свидетельство о регистрации (СТС) и полис ОСАГО (можно электронный).','Телефон за рулём — только без рук: гарнитура или громкая связь.','Пристёгнуты водитель и все пассажиры.','ДТП без пострадавших и движение затруднено: сфотографировать и освободить дорогу.'],
+ t3: ['Треугольник с красной каймой предупреждает. За городом стоит за 150–300 м до опасности, в городе — за 50–100 м.','Красный круг запрещает, синий круг предписывает.','«Обгон запрещён», «Остановка запрещена» и похожие знаки действуют до ближайшего перекрёстка.','STOP — остановиться обязательно, даже если никого нет.','Временный знак на жёлтом фоне главнее постоянного.'],
+ t4: ['Сплошную пересекать нельзя.','Сплошная рядом с прерывистой: пересекать можно только со стороны прерывистой.','Жёлтая сплошная у края — нельзя останавливаться. Жёлтая прерывистая — нельзя стоять.','Оранжевая временная разметка главнее белой. Знак главнее разметки.'],
+ t5: ['Кто главнее: регулировщик, потом светофор, потом знаки, потом разметка.','Жёлтый — стоп. Но если без резкого торможения не остановиться — проезжайте.','Мигающий жёлтый — светофор не регулирует, смотрите на знаки.','Регулировщик: грудь и спина — «стена», бок — «открытая дверь». Рука вверх — стоп всем.'],
+ t6s: ['Синий маячок и сирена вместе — уступите дорогу.','Только синий маячок без сирены или оранжевый маячок преимущества не дают.'],
+ t6a: ['Аварийку включают при ДТП, вынужденной остановке там, где стоять нельзя, при ослеплении фарами и на буксируемой машине.','Знак аварийной остановки: не ближе 15 м от машины в городе и 30 м за городом.'],
+ t7: ['Направо — из крайней правой полосы, налево — из крайней левой.','Перестраиваетесь одновременно с соседом — уступает тот, у кого сосед справа.','Разворот нельзя: на переходах, мостах, в тоннелях, на переездах и при видимости меньше 100 м.','Задний ход нельзя на перекрёстках и там, где запрещён разворот.','Выезжаете со двора — уступаете всем.'],
+ t7b: ['За городом при свободных правых полосах крайние левые занимать нельзя.','По обочине ехать нельзя.','Грузовикам тяжелее 2,5 т на дорогах с тремя и более полосами — только две правые.'],
+ t8s: ['Город — 60, двор и жилая зона — 20, за городом — 90, магистраль — 110 км/ч.','Буксировка — не быстрее 50 км/ч.','Скорость выбирают так, чтобы успеть остановиться.'],
+ t8o: ['Обгон — это выезд на встречную полосу и возвращение обратно.','Обгон нельзя: на регулируемых перекрёстках, переходах, переездах и за 100 м до них, на мостах, в тоннелях.','Того, кто обгоняет вас, нельзя «не пускать» ускорением.','Препятствие на вашей полосе — встречных пропускаете вы.'],
+ t9: ['Останавливаться — справа: на обочине, а если её нет, у края проезжей части.','Нельзя ближе 5 м перед переходом и от края пересекаемой дороги на перекрёстке.','Нельзя ближе 15 м от остановки автобуса.','Нельзя, если до сплошной меньше 3 м. Стоянка — не ближе 50 м от переезда.'],
+ t10: ['Равнозначные дороги — уступаете тому, кто справа.','Трамвай на равнозначном перекрёстке едет первым.','Поворачиваете налево — пропустите встречных, едущих прямо и направо.','Асфальт главнее грунтовки. Не видно покрытия и нет знаков — считайте себя на второстепенной.','Пробка за перекрёстком — не выезжайте на него.'],
+ t11: ['Пешеход ступил на нерегулируемый переход — уступите.','Соседняя машина встала перед переходом — сначала убедитесь, что перед ней нет людей.','Автобус с табличкой «Перевозка детей» и аварийкой — снизьте скорость и пропустите детей.'],
+ t11z: ['Жилая зона: пешеход главный, 20 км/ч, без сквозного проезда и учебной езды.','При выезде из жилой зоны уступаете всем.'],
+ t11b: ['В городе уступайте автобусу и троллейбусу, которые отъезжают от остановки.','По полосе для маршрутных ТС ездить нельзя.'],
+ t12r: ['Шлагбаум закрывается или горит красный — на переезд нельзя.','Ждать: 5 м до шлагбаума, а без шлагбаума — 10 м до рельса.','Бело-лунный мигающий сигнал — проезжать можно.'],
+ t12m: ['На магистрали нельзя разворачиваться, сдавать назад и учиться вождению.','Останавливаться — только на специальных площадках.'],
+ t13l: ['Днём — ближний свет, или дневные ходовые огни, или противотуманные фары.','С дальнего на ближний — не менее чем за 150 м до встречной машины.','Ослепили фарами — аварийка, не меняя полосу, тормозите.'],
+ t13t: ['Гибкая сцепка 4–6 м, жёсткая — до 4 м.','В гололёд на гибкой сцепке буксировать нельзя.','Скорость при буксировке — до 50 км/ч.'],
+ t13p: ['Дети до 7 лет — только в автокресле. С 7 до 11 лет на переднем сиденье — тоже в автокресле.','Груз выступает больше чем на 1 м спереди или сзади — знак «Крупногабаритный груз».'],
+ t14: ['Протектор летних шин — не меньше 1,6 мм, зимних — не меньше 4 мм.','Шипы летом запрещены, зимой нужны зимние шины.','Не работают тормоза, руль, фары в темноте или дворник водителя в дождь — дальше ехать нельзя.'],
+ t14s: ['Занос задней оси — руль в сторону заноса.','Скорость вдвое больше — тормозной путь примерно вчетверо длиннее.','На мокрой и скользкой дороге — плавно: руль, газ и тормоз.'],
+ t15: ['Сначала — безопасность для себя и пострадавшего, потом вызов по номеру 112.','Реанимация взрослого: 30 нажатий на грудь, потом 2 вдоха, 100–120 нажатий в минуту.','Без сознания, но дышит — на бок, в устойчивое боковое положение.','Жгут — выше раны, с запиской о времени. Предмет в ране не вынимать.'],
+ t16: ['0,16 мг/л в выдыхаемом воздухе — это погрешность прибора, а не «можно немного».','Ущерб чужому имуществу — гражданско-правовая ответственность, вред возмещают.','Уехать с места ДТП или выпить до освидетельствования — лишение прав.','Срок лишения идёт только после сдачи удостоверения.']
+};
+/* официальные темы в порядке ПДД и их шпаргалки */
+const ORDER = [
+ ['Общие положения','t1'],['Общие обязанности водителей','t2'],['Применение специальных сигналов','t6s'],['Сигналы светофора и регулировщика','t5'],
+ ['Применение аварийной сигнализации и знака аварийной остановки','t6a'],['Дорожные знаки','t3'],['Дорожная разметка','t4'],['Начало движения, маневрирование','t7'],
+ ['Расположение транспортных средств на проезжей части','t7b'],['Скорость движения','t8s'],['Обгон, опережение, встречный разъезд','t8o'],['Остановка и стоянка','t9'],
+ ['Проезд перекрестков','t10'],['Пешеходные переходы и места остановок маршрутных транспортных средств','t11'],['Движение через железнодорожные пути','t12r'],
+ ['Движение по автомагистралям','t12m'],['Движение в жилых зонах','t11z'],['Приоритет маршрутных транспортных средств','t11b'],
+ ['Пользование внешними световыми приборами и звуковыми сигналами','t13l'],['Буксировка механических транспортных средств','t13t'],
+ ['Учебная езда и дополнительные требования к движению велосипедистов',''],['Перевозка людей и грузов','t13p'],
+ ['Неисправности и условия допуска транспортных средств к эксплуатации','t14'],['Безопасность движения и техника управления автомобилем','t14s'],
+ ['Оказание доврачебной медицинской помощи','t15'],['Ответственность водителя','t16']
+];
+
+/* ---------- хранение ---------- */
+const KEY = 'povorotnik.v2';
+let D = { s: {}, ex: [], tk: {} }, canSave = true;
+try { const r = localStorage.getItem(KEY); if (r) D = Object.assign(D, JSON.parse(r)); } catch (e) { canSave = false; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { canSave = false; } };
+const st = id => D.s[id] || [0, 0, 0];
+const rec = (id, ok) => { const s = st(id).slice(); s[ok ? 0 : 1]++; s[2] = ok ? 1 : -1; D.s[id] = s; save(); };
+
+/* ---------- утилиты ---------- */
+const view = document.getElementById('view');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const done = list => list.filter(x => st(x.id)[2] === 1).length;
+const plural = (k, a, b, c) => { const m = k % 10, h = k % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+const fmtTime = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const toast = msg => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3600); };
+const show = html => { view.innerHTML = html; view.firstElementChild && view.firstElementChild.classList.add('fade'); window.scrollTo(0, 0); };
+const blockOf = q => Math.floor(q.p / 5);
+let Q = [], TK = [], TOP = [], Z = null, tick = null;
+const PK = {};
+const pack = n => PK[n] || (PK[n] = fetch(`pack/${n + 1}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete PK[n]; throw e; }));
+const imgTag = (q, lazy) => q.img ? `<img class="qimg" data-tk="${q.tk}" data-f="${esc(q.img)}" alt="Дорожная ситуация к вопросу"${lazy ? ' loading="lazy"' : ''}>` : '';
+const fillImgs = () => view.querySelectorAll('img[data-f]:not([src])').forEach(im => pack(+im.dataset.tk).then(p => { const b = p[im.dataset.f]; if (b) im.src = `data:image/${im.dataset.f.endsWith('.jpg') ? 'jpeg' : 'webp'};base64,${b}`; }).catch(() => { im.alt = 'Картинка не загрузилась, проверьте интернет'; }));
+const stopTimer = () => { if (tick) { clearInterval(tick); tick = null; } };
+
+/* ---------- загрузка базы ---------- */
+async function load() {
+  show(`<div class="panel" aria-busy="true"><h1>Загружаем билеты</h1><p class="muted">800 вопросов ПДД, это пара секунд.</p><div class="road road--wrap skel" aria-hidden="true">${'<i></i>'.repeat(40)}</div></div>`);
+  try {
+    const r = await fetch('tickets.json');
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    TK = d.tickets.map((t, ti) => t.map((x, p) => ({ id: `${ti + 1}-${p + 1}`, tk: ti, p, text: String(x[0]), img: String(x[1] || ''), opts: x[2].map(String), a: +x[3], ex: String(x[4] || ''), top: x[5].map(k => String(d.topics[k])) })));
+    Q = TK.flat();
+    const names = new Set(Q.flatMap(x => x.top));
+    TOP = ORDER.filter(([nm]) => names.has(nm)).map(([nm, c]) => ({ name: nm, crib: CRIB[c] || null, list: Q.filter(x => x.top.includes(nm)) }));
+    names.forEach(nm => { if (!ORDER.some(o => o[0] === nm)) TOP.push({ name: nm, crib: null, list: Q.filter(x => x.top.includes(nm)) }); });
+    home();
+  } catch (e) {
+    show(`<div class="panel" role="alert"><h1>Билеты не загрузились</h1><p>Проверьте интернет и попробуйте ещё раз. Прогресс не потерян.</p><div class="acts"><button class="btn btn--primary" data-go="reload">Загрузить снова</button></div></div>`);
+  }
+}
+
+/* ---------- главная ---------- */
+function home() {
+  stopTimer(); Z = null;
+  const total = Q.length, m = done(Q), pct = Math.round(m / total * 100);
+  const mist = Q.filter(x => st(x.id)[2] === -1).length;
+  const last = D.ex[0];
+  const tkClass = n => D.tk[n] == null ? '' : D.tk[n] === 0 ? 'ok' : 'bad';
+  const clean = Object.values(D.tk).filter(v => v === 0).length;
+  show(`<div>
+  <section class="hero" aria-labelledby="hh">
+    <p class="lbl" id="hh">Готовность к экзамену</p>
+    <p class="big num">${pct}<small>%</small></p>
+    <p>${m} из ${total} вопросов вы уже решили верно, ${clean} из 40 билетов без ошибок${last ? `. Последний экзамен: ${last.p ? 'сдан' : 'не сдан'}, ${new Date(last.d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}` : ''}.</p>
+    <div class="road road--wrap" role="img" aria-label="Дорога из 40 билетов: мятные отрезки решены без ошибок">${TK.map((_, n) => `<i class="${tkClass(n) === 'ok' ? 'ok' : tkClass(n) === 'bad' ? 'bad' : ''}"></i>`).join('')}</div>
+    <div class="acts">
+      <button class="btn btn--primary" data-go="exam">Экзамен как в ГИБДД</button>
+      <button class="btn" data-go="marathon">Марафон: все ${total} вопросов</button>
+    </div>
+  </section>
+  ${mist ? `<div class="sect"><button class="mist" data-go="mistakes"><span><strong>Работа над ошибками</strong><br><span class="muted">Повторите вопросы, где ошиблись в прошлый раз</span></span><span class="num">${mist}</span></button></div>` : ''}
+  <section class="sect" aria-labelledby="bh">
+    <h2 id="bh">Билеты</h2>
+    <ol class="tgrid">${TK.map((_, n) => `<li><button class="tk num ${tkClass(n)}" data-go="ticket" data-n="${n}" aria-label="Билет ${n + 1}${tkClass(n) === 'ok' ? ', решён без ошибок' : tkClass(n) === 'bad' ? `, ошибок: ${D.tk[n]}` : ''}">${n + 1}</button></li>`).join('')}</ol>
+    <p class="legend"><span class="l-ok">без ошибок</span><span class="l-bad">есть ошибки</span><span>ещё не решали</span></p>
+  </section>
+  <section class="sect" aria-labelledby="th">
+    <h2 id="th">Учить по темам</h2>
+    <ol class="topics">${TOP.map((t, k) => { const d = done(t.list); return `<li><button class="topic" data-go="topic" data-k="${k}"><h3>${esc(t.name)}</h3><span class="cnt num">${d} из ${t.list.length}</span><span class="bar" aria-hidden="true"><b style="width:${Math.round(d / t.list.length * 100)}%"></b></span></button></li>`; }).join('')}</ol>
+    <p class="note">Вопросы: официальные экзаменационные билеты ПДД категорий A, B, M, база из открытого репозитория <a href="https://github.com/etspring/pdd_russia">etspring/pdd_russia</a>. Шпаргалки к темам — краткий пересказ правил, а не замена ПДД.${canSave ? ' Прогресс хранится в этом браузере.' : ' Браузер не даёт сохранять прогресс, он пропадёт после закрытия страницы.'}</p>
+    ${m || D.ex.length ? '<p class="note"><button class="ghost" data-go="reset">Сбросить прогресс</button></p>' : ''}
+  </section></div>`);
+}
+
+/* ---------- тема ---------- */
+function topic(k) {
+  const t = TOP[k], l = t.list;
+  show(`<div><div class="qhead"><button class="ghost" data-go="home">Назад</button><span class="muted num">${done(l)} из ${l.length} решено</span></div>
+  <section class="panel">
+    <h1>${esc(t.name)}</h1>
+    ${t.crib ? `<p class="muted">Шпаргалка: прочитайте за минуту, потом закрепите вопросами из билетов.</p><ol class="crib">${t.crib.map(x => `<li>${x}</li>`).join('')}</ol>` : '<p class="muted">Все вопросы билетов по этой теме.</p>'}
+    <div class="acts"><button class="btn btn--primary" data-go="learn" data-k="${k}">Тренировать тему: ${l.length} ${plural(l.length, 'вопрос', 'вопроса', 'вопросов')}</button></div>
+  </section></div>`);
+}
+
+/* ---------- экзамен: вступление ---------- */
+function examIntro() {
+  show(`<div><div class="qhead"><button class="ghost" data-go="home">Назад</button></div>
+  <section class="panel">
+    <h1>Экзамен как в ГИБДД</h1>
+    <ol class="crib">
+      <li>20 вопросов из четырёх тематических блоков по 5 вопросов, на всё 20 минут.</li>
+      <li>Подсказок нет: правильные ответы увидите в конце.</li>
+      <li>Одна ошибка — плюс 5 вопросов из того же блока и плюс 5 минут. Можно ошибиться максимум в двух разных блоках.</li>
+      <li>Две ошибки в одном блоке, три ошибки или ошибка в дополнительных вопросах — экзамен не сдан.</li>
+    </ol>
+    <div class="acts"><button class="btn btn--primary" data-go="examstart">Начать экзамен</button></div>
+  </section></div>`);
+}
+
+/* ---------- запуск теста ---------- */
+function start(mode, list, title, extra = {}) {
+  stopTimer();
+  Z = Object.assign({ mode, title, list: list.slice(), i: 0, ans: [], err: {}, extra: false, used: new Set(list.map(x => x.id)), fail: '' }, extra);
+  if (mode === 'exam') {
+    Z.deadline = Date.now() + 20 * 60e3;
+    tick = setInterval(() => { if (!Z) return stopTimer(); const el = document.getElementById('tm'); const left = Z.deadline - Date.now(); if (el) { el.textContent = fmtTime(left); el.classList.toggle('low', left < 120e3); } if (left <= 0) { Z.fail = 'Время вышло.'; result(); } }, 500);
+  }
+  renderQ();
+}
+function examStart() {
+  const list = [];
+  for (let p = 0; p < 20; p++) list.push(TK[Math.floor(Math.random() * TK.length)][p]);
+  start('exam', list, 'Экзамен');
+}
+
+/* ---------- вопрос ---------- */
+function renderQ() {
+  const q = Z.list[Z.i], exam = Z.mode === 'exam', len = Z.list.length;
+  const lanes = len <= 40 ? `<div class="road road--wrap" aria-hidden="true">${Z.list.map((x, k) => { const a = Z.ans[k]; const c = k === Z.i ? 'cur' : a == null ? '' : exam ? 'done' : a === x.a ? 'ok' : 'bad'; return `<i class="${c}"></i>`; }).join('')}</div>` : `<div class="bar" aria-hidden="true"><b style="width:${Math.round(Z.i / len * 100)}%"></b></div>`;
+  show(`<div><div class="qhead"><button class="ghost" data-go="home">Выйти</button>
+    <span class="meta"><span>${esc(Z.title)}</span><span class="num">${Z.i + 1} из ${len}</span>${exam ? `<span class="timer num" id="tm" aria-live="off">${fmtTime(Z.deadline - Date.now())}</span>` : ''}</span></div>
+    ${lanes}
+    <article class="qcard">
+      ${imgTag(q)}
+      <h1 class="qtext">${esc(q.text)}</h1>
+      ${exam ? '' : `<p class="qsrc">Билет ${q.tk + 1}, вопрос ${q.p + 1}</p>`}
+      <div class="opts" role="group" aria-label="Варианты ответа">${q.opts.map((o, k) => `<button class="opt" data-opt="${k}"><span class="k num">${k + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>
+      <div id="fb" aria-live="polite"></div>
+      <p class="hint">Можно отвечать клавишами 1–${q.opts.length}${exam ? '' : ', «Дальше» — Enter'}.</p>
+    </article></div>`);
+  fillImgs(); const nx = Z.list[Z.i + 1]; if (nx && nx.img) pack(nx.tk).catch(() => {});
+}
+
+function answer(oi) {
+  if (!Z || Z.ans[Z.i] != null) return;
+  const q = Z.list[Z.i], ok = oi === q.a;
+  Z.ans[Z.i] = oi; rec(q.id, ok);
+  const btns = [...view.querySelectorAll('.opt')];
+  btns.forEach(b => { b.disabled = true; });
+  if (Z.mode === 'exam') {
+    btns[oi].classList.add('pick');
+    if (!ok) {
+      const blk = blockOf(q);
+      if (Z.i >= 20) Z.fail = 'Ошибка в дополнительных вопросах.';
+      else { Z.err[blk] = (Z.err[blk] || 0) + 1; const tot = Object.values(Z.err).reduce((s, v) => s + v, 0);
+        if (Z.err[blk] >= 2) Z.fail = 'Две ошибки в одном тематическом блоке.'; else if (tot > 2) Z.fail = 'Больше двух ошибок.'; }
+    }
+    setTimeout(() => Z && (Z.fail ? result() : next()), 260);
+    return;
+  }
+  btns.forEach((b, k) => { if (k === q.a) b.classList.add('ok'); else if (k === oi) b.classList.add('bad'); });
+  document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><p class="fb-h">${ok ? 'Верно' : 'Неверно'}</p><p>${ok ? '' : `Правильный ответ: ${q.a + 1}. `}${esc(q.ex)}</p><button class="btn btn--primary" data-go="next">${Z.i + 1 < Z.list.length ? 'Дальше' : 'Итоги'}</button></div>`;
+  view.querySelector('[data-go=next]').focus({ preventScroll: true });
+  document.getElementById('fb').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function next() {
+  Z.i++;
+  if (Z.i < Z.list.length) return renderQ();
+  if (Z.mode === 'exam' && !Z.extra && Object.keys(Z.err).length) {
+    Z.extra = true;
+    const blocks = Object.keys(Z.err).map(Number);
+    const add = blocks.flatMap(b => shuffle(Q.filter(x => blockOf(x) === b && !Z.used.has(x.id))).slice(0, 5));
+    add.forEach(x => { Z.list.push(x); Z.used.add(x.id); });
+    Z.deadline += blocks.length * 5 * 60e3;
+    toast(`Ошибок: ${blocks.length}. Добавлено ${add.length} вопросов и ${blocks.length * 5} минут.`);
+    return renderQ();
+  }
+  result();
+}
+
+/* ---------- итоги ---------- */
+function result() {
+  stopTimer();
+  const exam = Z.mode === 'exam';
+  const answered = Z.list.map((q, k) => [q, Z.ans[k]]).filter(([, a]) => a != null);
+  const right = answered.filter(([q, a]) => a === q.a).length;
+  const wrong = answered.filter(([q, a]) => a !== q.a);
+  const pass = exam ? !Z.fail : wrong.length === 0;
+  if (exam) { D.ex.unshift({ d: Date.now(), p: pass ? 1 : 0 }); D.ex = D.ex.slice(0, 20); save(); }
+  if (Z.mode === 'ticket' && answered.length === Z.list.length) { D.tk[Z.n] = wrong.length; save(); }
+  const head = exam ? (pass ? 'Сдал!' : 'Не сдал') : (pass ? 'Без ошибок' : `${right} из ${answered.length}`);
+  const sub = exam ? (pass ? `Верных ответов: ${right} из ${answered.length}. На настоящем экзамене это зачёт.` : `${Z.fail} Верных ответов: ${right} из ${answered.length}.`)
+    : (pass ? 'Отлично, переходите дальше.' : `${wrong.length} ${plural(wrong.length, 'ошибка', 'ошибки', 'ошибок')}: они попали в «Работу над ошибками».`);
+  const again = Z.mode === 'exam' ? 'exam' : Z.mode;
+  const attr = Z.mode === 'learn' ? ` data-k="${Z.k}"` : Z.mode === 'ticket' ? ` data-n="${Z.n}"` : '';
+  const nextTk = Z.mode === 'ticket' && Z.n + 1 < TK.length ? `<button class="btn" data-go="ticket" data-n="${Z.n + 1}">Билет ${Z.n + 2}</button>` : '';
+  show(`<div><section class="res ${pass ? 'pass' : 'fail'}" aria-live="polite">
+    <p class="big">${head}</p><p>${sub}</p>
+    <div class="acts"><button class="btn btn--primary" data-go="${again}"${attr}>Ещё раз</button>${nextTk}<button class="btn" data-go="home">На главную</button></div>
+  </section>
+  ${wrong.length ? `<section class="sect"><h2>Разбор ошибок</h2><ol class="review">${wrong.map(([q, a]) => `<li>${imgTag(q, true)}<p class="rq">${esc(q.text)}</p><p class="muted">Билет ${q.tk + 1}, вопрос ${q.p + 1}</p><p>Ваш ответ: <span class="t-bad">${esc(q.opts[a])}</span></p><p>Правильно: <span class="t-ok">${esc(q.opts[q.a])}</span></p><p class="muted">${esc(q.ex)}</p></li>`).join('')}</ol></section>` : ''}</div>`);
+  fillImgs();
+  Z = null;
+}
+
+/* ---------- события ---------- */
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-opt]'); if (o && Z) return answer(+o.dataset.opt);
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  const go = b.dataset.go, k = +b.dataset.k, n = +b.dataset.n;
+  if (go === 'reload') return load();
+  if (!Q.length) return;
+  if (go === 'home') return home();
+  if (go === 'topic') return topic(k);
+  if (go === 'learn') return start('learn', shuffle(TOP[k].list), TOP[k].name, { k });
+  if (go === 'ticket') return start('ticket', TK[n], `Билет ${n + 1}`, { n });
+  if (go === 'marathon') return start('marathon', shuffle(Q), 'Марафон');
+  if (go === 'mistakes') { const l = Q.filter(x => st(x.id)[2] === -1); return l.length ? start('mistakes', shuffle(l), 'Ошибки') : home(); }
+  if (go === 'exam') return examIntro();
+  if (go === 'examstart') return examStart();
+  if (go === 'next') return next();
+  if (go === 'reset') {
+    if (b.dataset.sure) { D = { s: {}, ex: [], tk: {} }; save(); toast('Прогресс сброшен.'); return home(); }
+    b.dataset.sure = '1'; b.textContent = 'Точно сбросить? Нажмите ещё раз'; return;
+  }
+});
+document.addEventListener('keydown', e => {
+  if (!Z || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = +e.key;
+  if (k >= 1 && k <= 9) { const btn = view.querySelectorAll('.opt')[k - 1]; if (btn && !btn.disabled) { e.preventDefault(); btn.click(); } }
+  else if (e.key === 'Enter') { const nb = view.querySelector('[data-go=next]'); if (nb && document.activeElement !== nb) { e.preventDefault(); nb.click(); } }
+});
+load();
+if ('serviceWorker' in navigator && location.protocol === 'https:') { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+}
+</script>
+</body>
+</html>
